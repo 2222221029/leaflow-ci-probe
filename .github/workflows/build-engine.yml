@@ -12,16 +12,18 @@ permissions:
 jobs:
   build-engine:
     name: Build LegadoCoreEngine on macOS Intel
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 350
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode 26.3
+      - name: Verify Xcode and architecture
         run: |
           set -eux
-          sudo xcode-select -s /Applications/Xcode_26.3.app
+          uname -m
+          ls -ld /Applications/Xcode*.app
+          xcode-select -p
           xcodebuild -version
           swift --version
 
@@ -39,11 +41,21 @@ jobs:
             /Applications/Xcode_16.4.app /Applications/Xcode_16.4.0.app \
             /Applications/Xcode_26.0.1.app /Applications/Xcode_26.0.app \
             /Applications/Xcode_26.1.1.app /Applications/Xcode_26.1.app \
-            /Applications/Xcode_26.2.app /Applications/Xcode_26.2.0.app; do
+            /Applications/Xcode_26.2.app /Applications/Xcode_26.2.0.app \
+            /Applications/Xcode_26.3.app /Applications/Xcode_26.3.0.app \
+            /Applications/Xcode_26.4.1.app /Applications/Xcode_26.4.app \
+            /Applications/Xcode_26.5.app /Applications/Xcode_26.5.0.app; do
             if [ -d "$app" ] && [ ! -L "$app" ]; then sudo rm -rf "$app" || true; fi
           done
           sudo rm -rf "$HOME/Library/Developer/Xcode/DerivedData" "$HOME/Library/Developer/CoreSimulator/Caches" || true
           df -h /
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          architecture: x64
 
       - name: Link JDK 21 into project toolchain layout
         run: |
@@ -51,7 +63,7 @@ jobs:
           TOOL="$HOME/.local/legado-toolchain"
           mkdir -p "$TOOL/jdk21/Contents"
           rm -rf "$TOOL/jdk21/Contents/Home"
-          ln -s "$JAVA_HOME_21_X64" "$TOOL/jdk21/Contents/Home"
+          ln -s "$JAVA_HOME" "$TOOL/jdk21/Contents/Home"
           "$TOOL/jdk21/Contents/Home/bin/java" -version
           "$TOOL/jdk21/Contents/Home/bin/jlink" --version
 
