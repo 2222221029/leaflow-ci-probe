@@ -81,8 +81,7 @@ jobs:
           bash configure \
             --with-conf-name=macosx-x86_64-server-release \
             --with-boot-jdk="$TOOL/jdk26/Contents/Home" \
-            --disable-warnings-as-errors \
-            --enable-headless-only
+            --disable-warnings-as-errors
           make CONF=macosx-x86_64-server-release JOBS="$(sysctl -n hw.ncpu)" jdk-image
           ls -la "$TOOL/src/openjdk-mobile/build/macosx-x86_64-server-release/jdk/bin/jmod" \
                  "$TOOL/src/openjdk-mobile/build/macosx-x86_64-server-release/jdk/bin/jlink"
