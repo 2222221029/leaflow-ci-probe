@@ -1,0 +1,14 @@
+name: mac probe
+on:
+  push:
+    branches: [main]
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-26, macos-26-intel, macos-26-arm64, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - run: uname -a && sw_vers && xcodebuild -version
