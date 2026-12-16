@@ -63,8 +63,14 @@ build_slice() {
       echo ">>> Reusing existing configure: build/$conf_name/spec.gmk"
     fi
 
-    echo ">>> Building static-libs-image for $conf_name..."
-    make CONF="$conf_name" JOBS="$NCPU" static-libs-image
+    echo ">>> Building static-libs-image + Java modules for $conf_name..."
+    # static-libs-image only compiles modules that own static native libraries.
+    # Pure-Java modules (java.sql, jdk.localedata, ...) and java.base-gendata
+    # (tzdb.dat) are not pulled in, so build them explicitly for the jimage packer.
+    make CONF="$conf_name" JOBS="$NCPU" static-libs-image \
+      java.base-gendata \
+      java.sql-java java.transaction.xa-java jdk.crypto.ec-java \
+      jdk.charsets-java jdk.localedata-java jdk.unsupported-java
   )
 
   echo ">>> Static libs produced for $conf_name:"
