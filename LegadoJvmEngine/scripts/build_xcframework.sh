@@ -89,6 +89,7 @@ build_jimage() {
       cp -RL "$ARCH_OVERRIDE_BUILD/jdk/modules/$m/." "$CLEAN_MOD/"
     fi
     find "$CLEAN_MOD" -name '_the.*' -delete
+    echo "  [jmod] $ARCH_KEY $m"
     "$HOST_JDK28/jmod" create \
       --class-path "$CLEAN_MOD" \
       --target-platform "$TARGET_PLATFORM" \
@@ -97,14 +98,24 @@ build_jimage() {
 
   local MOD_LIST
   MOD_LIST="$(IFS=,; echo "${MODS[*]}")"
-  "$HOST_JDK28/jlink" \
-    --module-path "$STAGE_JMODS" \
-    --add-modules "$MOD_LIST" \
-    --compress=zip-6 \
-    --no-header-files \
-    --no-man-pages \
-    --strip-debug \
+  local JLINK_COMMON=(
+    -J-Djlink.debug=true
+    --module-path "$STAGE_JMODS"
+    --add-modules "$MOD_LIST"
+    --no-header-files
+    --no-man-pages
     --output "$OUT_CACHE"
+  )
+  echo "  [jlink] $ARCH_KEY modules=$MOD_LIST"
+  if ! "$HOST_JDK28/jlink" "${JLINK_COMMON[@]}" --compress=zip-6 --strip-debug; then
+    echo "  [jlink] WARN: zip-6 + strip-debug failed for $ARCH_KEY; retrying without compression"
+    rm -rf "$OUT_CACHE"
+    if ! "$HOST_JDK28/jlink" "${JLINK_COMMON[@]}" --strip-debug; then
+      echo "  [jlink] WARN: strip-debug failed for $ARCH_KEY; retrying with plain options"
+      rm -rf "$OUT_CACHE"
+      "$HOST_JDK28/jlink" "${JLINK_COMMON[@]}"
+    fi
+  fi
 
   mkdir -p "$OUT_CACHE/conf" "$OUT_CACHE/lib/security"
   if [ ! -d "$SIM_BUILD/jdk/conf" ] || [ ! -d "$SIM_BUILD/jdk/lib/security" ] || [ ! -f "$SIM_BUILD/jdk/lib/tzdb.dat" ]; then

@@ -18,6 +18,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Restore Legado toolchain cache
+        id: toolchain-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.local/legado-toolchain
+          key: legado-toolchain-macos-x64-v1
+
       - name: Verify Xcode and architecture
         run: |
           set -eux
@@ -118,3 +125,10 @@ jobs:
             LegadoJvmEngine/dist/LegadoCoreEngine.xcframework.zip.sha256
           retention-days: 7
           compression-level: 0
+
+      - name: Save Legado toolchain cache
+        if: always() && steps.toolchain-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.local/legado-toolchain
+          key: legado-toolchain-macos-x64-v1
