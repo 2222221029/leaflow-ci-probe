@@ -106,8 +106,8 @@ case "$MODE" in
       "arm64"
     ;;
   all)
-    "$0" sim-x86_64
-    "$0" device
+    bash "$0" sim-x86_64
+    bash "$0" device
     ;;
   *)
     echo "Usage: $0 [sim-x86_64|sim-arm64|device|all]" >&2
